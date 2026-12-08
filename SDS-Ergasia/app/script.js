@@ -85,7 +85,7 @@ const POINTS = [
     name: 'Uptime Μεταμόρφωση',
     specialty: 'Ηλεκτρολογικά · PLC',
     area: 'Βιομηχανική Περιοχή Μεταμόρφωσης',
-    lat: 38.0575, lng: 23.7505,
+    lat: 38.0715, lng: 23.7618,
     hours: 'Δευ–Παρ 07:00–19:00',
     phone: '210 0000 201',
     email: 'metamorfosi@uptime.example'
@@ -94,8 +94,8 @@ const POINTS = [
     id: 'schisto',
     name: 'Uptime Σχιστό',
     specialty: 'Υδραυλικά · Πνευματικά',
-    area: 'ΒΙΟΠΑ Σχιστού',
-    lat: 37.9785, lng: 23.6240,
+    area: 'Βιομηχανικό Πάρκο Σχιστού, Πέραμα',
+    lat: 37.9716, lng: 23.6013,
     hours: 'Δευ–Παρ 08:00–17:00',
     phone: '210 0000 301',
     email: 'schisto@uptime.example'
