@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Uptime · Τεχνική υποστήριξη βιομηχανικού εξοπλισμού</title>
+  <meta name="description" content="Mobile εφαρμογή υπηρεσιών συντήρησης βιομηχανικού εξοπλισμού: υπηρεσίες, αίτημα υποστήριξης και χάρτης σημείων εξυπηρέτησης. Εργασία για το μάθημα Σχεδίαση Διαδραστικών Συστημάτων.">
+  <meta name="theme-color" content="#0B1F3A">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/leaflet/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-view="home">
+<!-- Εικονίδια Lucide (άδεια ISC) ως SVG sprite: χρήση με <svg><use href="#i-όνομα"/></svg> -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></symbol>
+  <symbol id="i-clipboard-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v2" /> <path d="M21.34 15.664a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /> <path d="M8 22H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <rect x="8" y="2" width="8" height="4" rx="1" /></symbol>
+  <symbol id="i-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /> <path d="M15 5.764v15" /> <path d="M9 3.236v15" /></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
+  <symbol id="i-layout-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" /></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" /></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></symbol>
+  <symbol id="i-circle-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></symbol>
+  <symbol id="i-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol>
+  <symbol id="i-calendar-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 2v3" /> <path d="M17 15.5v1.7l1 .625" /> <path d="M21 8.936V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h3.935" /> <path d="M3 9h9.873" /> <path d="M8 2v3" /> <circle cx="17" cy="17" r="5" /></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" /></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /> <path d="m21.854 2.147-10.94 10.939" /></symbol>
+</svg>
+
+<a class="skip-link" href="#main">Μετάβαση στο περιεχόμενο</a>
+
+<!-- =========================================================
+     HEADER: app bar (κινητό/tablet) και top nav (υπολογιστής)
+     ========================================================= -->
+<header class="site-header">
+  <div class="site-header__inner">
+    <button class="appbar__back" type="button" id="back-button" aria-label="Πίσω" hidden>
+      <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>
+    </button>
+    <a class="appbar__brand" href="#/" id="brand-link" aria-label="Uptime, αρχική σελίδα">
+      <svg viewBox="0 0 48 48" width="28" height="28" aria-hidden="true" focusable="false"><path d="M21.34 6.00 L21.70 2.12 L26.30 2.12 L26.66 6.00 L33.54 8.50 L36.30 5.76 L39.83 8.72 L37.61 11.92 L41.27 18.26 L45.15 17.94 L45.95 22.47 L42.19 23.49 L40.92 30.70 L44.10 32.95 L41.80 36.93 L38.26 35.30 L32.66 40.01 L33.64 43.77 L29.32 45.35 L27.66 41.83 L20.34 41.83 L18.68 45.35 L14.36 43.77 L15.34 40.01 L9.74 35.30 L6.20 36.93 L3.90 32.95 L7.08 30.70 L5.81 23.49 L2.05 22.47 L2.85 17.94 L6.73 18.26 L10.39 11.92 L8.17 8.72 L11.70 5.76 L14.46 8.50 Z M11.50 24.00 a12.5 12.5 0 1 0 25.0 0 a12.5 12.5 0 1 0 -25.0 0 Z" fill="#FFFFFF" fill-rule="evenodd"/><path d="M17.5 27.5 L24 21 L30.5 27.5" fill="none" stroke="#F58220" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span aria-hidden="true">Uptime</span>
+    </a>
+    <p class="appbar__title" id="appbar-title" aria-hidden="true"></p>
+
+    <nav class="topnav__links" aria-label="Κύρια πλοήγηση">
+      <a class="topnav__link" href="#/" data-nav="home">Αρχική</a>
+      <a class="topnav__link" href="#/services" data-nav="services">Υπηρεσίες</a>
+      <a class="topnav__link" href="#/request" data-nav="request">Αίτημα</a>
+      <a class="topnav__link" href="#/map" data-nav="map">Χάρτης</a>
+    </nav>
+    <a class="btn btn--cta topnav__cta" href="#/request">
+      <svg class="icon" aria-hidden="true"><use href="#i-clipboard-pen"/></svg>Αίτημα Υποστήριξης
+    </a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- =======================================================
+       ΟΘΟΝΗ 1 · ΑΡΧΙΚΗ
+       ======================================================= -->
+  <section class="view view--home" id="view-home" data-view="home" aria-labelledby="home-title">
+    <div class="hero">
+      <div class="container hero__inner">
+        <div class="hero__text">
+          <p class="t-overline hero__overline">Βιομηχανική συντήρηση</p>
+          <h1 class="hero__title" id="home-title" tabindex="-1">Ο εξοπλισμός σας σε λειτουργία, χωρίς απρόβλεπτες διακοπές.</h1>
+          <p class="hero__lead">Προληπτική συντήρηση, επισκευές και τεχνική διάγνωση βιομηχανικού εξοπλισμού από εξειδικευμένους τεχνικούς.</p>
+          <div class="hero__actions">
+            <a class="btn btn--cta btn--lg" href="#/request">
+              <svg class="icon" aria-hidden="true"><use href="#i-clipboard-pen"/></svg>Αίτημα Υποστήριξης
+            </a>
+            <a class="btn btn--on-dark" href="#/map">
+              <svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg>Σημεία εξυπηρέτησης
+            </a>
+          </div>
+        </div>
+
+        <!-- Πώς λειτουργεί: στο κινητό εμφανίζεται κάτω από τις υπηρεσίες, στον υπολογιστή μέσα στο hero -->
+        <div class="hero__aside">
+          <div class="card how" aria-labelledby="how-title-desktop">
+            <h2 class="t-h3 how__title" id="how-title-desktop">Πώς λειτουργεί</h2>
+            <ol class="steps">
+              <li class="step"><span class="step__num" aria-hidden="true">1</span><div><p class="step__title">Επιλέξτε υπηρεσία</p><p class="step__text">Προληπτική συντήρηση, επισκευή ή διάγνωση.</p></div></li>
+              <li class="step"><span class="step__num" aria-hidden="true">2</span><div><p class="step__title">Περιγράψτε το πρόβλημα</p><p class="step__text">Μηχάνημα, βλάβη και προτεραιότητα.</p></div></li>
+              <li class="step"><span class="step__num" aria-hidden="true">3</span><div><p class="step__title">Λάβετε αριθμό αιτήματος</p><p class="step__text">Ένας τεχνικός επικοινωνεί μαζί σας.</p></div></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container section">
+      <div class="section__head">
+        <h2 class="t-h2">Υπηρεσίες</h2>
+        <a class="btn btn--link section__more" href="#/services">Όλες<svg class="icon icon--16" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+      </div>
+      <!-- Γεμίζει από το script.js (δεδομένα SERVICES) -->
+      <div class="service-rows" id="home-services"></div>
+    </div>
+
+    <div class="container section section--how-mobile">
+      <h2 class="t-h2">Πώς λειτουργεί</h2>
+      <div class="card how">
+        <ol class="steps">
+          <li class="step"><span class="step__num" aria-hidden="true">1</span><div><p class="step__title">Επιλέξτε υπηρεσία</p><p class="step__text">Προληπτική συντήρηση, επισκευή ή διάγνωση.</p></div></li>
+          <li class="step"><span class="step__num" aria-hidden="true">2</span><div><p class="step__title">Περιγράψτε το πρόβλημα</p><p class="step__text">Μηχάνημα, βλάβη και προτεραιότητα.</p></div></li>
+          <li class="step"><span class="step__num" aria-hidden="true">3</span><div><p class="step__title">Λάβετε αριθμό αιτήματος</p><p class="step__text">Ένας τεχνικός επικοινωνεί μαζί σας.</p></div></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="container section">
+      <div class="card map-teaser">
+        <span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg></span>
+        <div class="map-teaser__text">
+          <h2 class="t-h3">3 σημεία εξυπηρέτησης στην Αττική</h2>
+          <p class="t-body-sm">Βρείτε το πλησιέστερο κέντρο και υποβάλετε αίτημα απευθείας.</p>
+        </div>
+        <a class="btn btn--secondary map-teaser__btn" href="#/map">
+          <svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>Άνοιγμα χάρτη
+        </a>
+      </div>
+    </div>
+
+    <footer class="container site-footer">
+      <p>Το Uptime είναι φανταστική εταιρεία. Εργασία ΣΔΣ 2026–27 · Αλέξανδρος Αβραμίδης</p>
+    </footer>
+  </section>
+
+  <!-- =======================================================
+       ΟΘΟΝΗ 2 · ΥΠΗΡΕΣΙΕΣ ΣΥΝΤΗΡΗΣΗΣ
+       ======================================================= -->
+  <section class="view" id="view-services" data-view="services" aria-labelledby="services-title" hidden>
+    <div class="container section section--first">
+      <h1 class="view-title t-h1" id="services-title" tabindex="-1">Υπηρεσίες συντήρησης</h1>
+      <p class="view-intro">Επιλέξτε υπηρεσία για να δείτε τι περιλαμβάνει και να υποβάλετε αίτημα.</p>
+      <!-- Γεμίζει από το script.js (δεδομένα SERVICES) -->
+      <div class="service-grid" id="service-cards"></div>
+
+      <div class="card help-card">
+        <span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></span>
+        <div>
+          <h2 class="t-h3">Δεν ξέρετε τι χρειάζεστε;</h2>
+          <p class="t-body-sm">Ξεκινήστε με Τεχνική διάγνωση: ο τεχνικός εντοπίζει την αιτία και προτείνει λύση.</p>
+          <a class="btn btn--link help-card__link" href="#/services/diagnosis">Δείτε την Τεχνική διάγνωση<svg class="icon icon--16" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       ΟΘΟΝΗ 3 · ΑΙΤΗΜΑ ΥΠΟΣΤΗΡΙΞΗΣ
+       novalidate: ο έλεγχος γίνεται από το script.js με ελληνικά μηνύματα
+       ======================================================= -->
+  <section class="view" id="view-request" data-view="request" aria-labelledby="request-title" hidden>
+    <div class="container container--narrow section section--first">
+      <h1 class="view-title t-h1" id="request-title" tabindex="-1">Αίτημα υποστήριξης</h1>
+      <p class="view-intro">Συμπληρώστε τα στοιχεία της βλάβης. Τα πεδία με <span class="field__req">*</span> είναι υποχρεωτικά.</p>
+      <p class="info-line">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+        <span>Επίδειξη: η υποβολή είναι προσομοίωση και τα στοιχεία δεν αποστέλλονται πουθενά.</span>
+      </p>
+
+      <div class="alert alert--error" id="error-summary" role="alert" tabindex="-1" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-circle-alert"/></svg>
+        <div>
+          <p class="alert__title" id="error-summary-title">Ελέγξτε τα πεδία με κόκκινο</p>
+          <ul class="alert__list" id="error-summary-list"></ul>
+        </div>
+      </div>
+
+      <form class="request-form" id="request-form" novalidate>
+
+        <!-- 1 · Εξοπλισμός -->
+        <section class="form-section" aria-labelledby="fs1-title">
+          <h2 class="form-section__title" id="fs1-title"><span class="form-section__num">1</span>Εξοπλισμός</h2>
+
+          <fieldset class="field" id="field-service" aria-describedby="err-service">
+            <legend class="field__label">Κατηγορία υπηρεσίας <span class="field__req" aria-hidden="true">*</span></legend>
+            <div class="segmented">
+              <input type="radio" name="service" id="svc-preventive" value="preventive"><label for="svc-preventive">Προληπτική</label>
+              <input type="radio" name="service" id="svc-repair" value="repair"><label for="svc-repair">Επισκευή</label>
+              <input type="radio" name="service" id="svc-diagnosis" value="diagnosis"><label for="svc-diagnosis">Διάγνωση</label>
+            </div>
+            <p class="field__error" id="err-service"><svg class="icon" aria-hidden="true"><use href="#i-circle-alert"/></svg><span></span></p>
+          </fieldset>
+
+          <div class="field" id="field-equipment">
+            <label class="field__label" for="equipment">Τύπος εξοπλισμού <span class="field__req" aria-hidden="true">*</span></label>
+            <div class="field__select">
+              <select class="field__control" id="equipment" name="equipment" required aria-describedby="err-equipment">
+                <option value="">Επιλέξτε εξοπλισμό</option>
+                <option value="motor">Ηλεκτροκινητήρας</option>
+                <option value="pump">Αντλία</option>
+                <option value="compressor">Αεροσυμπιεστής</option>
+                <option value="gearbox">Μειωτήρας / κιβώτιο ταχυτήτων</option>
+                <option value="conveyor">Μεταφορική ταινία</option>
+                <option value="plc">Πίνακας ελέγχου / PLC</option>
+                <option value="cnc">Εργαλειομηχανή CNC</option>
+                <option value="press">Υδραυλική πρέσα</option>
+                <option value="hvac">Σύστημα ψύξης / HVAC</option>
+                <option value="generator">Ηλεκτροπαραγωγό ζεύγος</option>
+                <option value="other">Άλλο</option>
+              </select>
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+            </div>
+            <p class="field__error" id="err-equipment"><svg class="icon" aria-hidden="true"><use href="#i-circle-alert"/></svg><span></span></p>
+          </div>
+
+          <div class="field" id="field-equipmentOther" hidden>
+            <label class="field__label" for="equipmentOther">Προσδιορίστε τον εξοπλισμό <span class="field__req" aria-hidden="true">*</span></label>
+            <input class="field__control" type="text" id="equipmentOther" name="equipmentOther" maxlength="80" autocomplete="off" placeholder="π.χ. Βιομηχανικός ανεμιστήρας" aria-describedby="err-equipmentOther">
+            <p class="field__error" id="err-equipmentOther"><svg class="icon" aria-hidden="true"><use href="#i-circle-alert"/></svg><span></span></p>
+          </div>
+        </section>
+
+        <!-- 2 · Πρόβλημα -->
+        <section class="form-section" aria-labelledby="fs2-title">
+          <h2 class="form-section__title" id="fs2-title"><span class="form-section__num">2</span>Πρόβλημα</h2>
+
+          <div class="field" id="field-description">
+            <label class="field__label" for="description">Περιγραφή προβλήματος <span class="field__req" aria-hidden="true">*</span></label>
+            <textarea class="field__control" id="description" name="description" rows="5" maxlength="1000"
+              placeholder="π.χ. Ο κινητήρας της ταινίας 2 κάνει θόρυβο και ζεσταίνεται μετά από 30 λεπτά λειτουργίας."
+              aria-describedby="help-description err-description"></textarea>
+            <div class="field__meta">
+              <span class="field__help" id="help-description">Τι συμβαίνει, από πότε, σε ποιο μηχάνημα.</span>
+              <span class="field__count" id="description-count" aria-live="polite">0 / 1000</span>
+            </div>
+            <p class="field__error" id="err-description"><svg class="icon" aria-hidden="true"><use href="#i-circle-alert"/></svg><span></span></p>
+          </div>
+
+          <fieldset class="field" id="field-priority" aria-describedby="err-priority">
+            <legend class="field__label">Προτεραιότητα <span class="field__req" aria-hidden="true">*</span></legend>
+            <div class="priority">
+              <input type="radio" name="priority" id="priority-low" value="low">
+              <label for="priority-low"><span class="priority__title"><span class="priority__dot priority__dot--low" aria-hidden="true"></span>Χαμηλή</span><span class="priority__desc">Δεν επηρεάζει τη λειτουργία</span><svg class="icon priority__check" aria-hidden="true"><use href="#i-check"/></svg></label>
+              <input type="radio" name="priority" id="priority-medium" value="medium">
+              <label for="priority-medium"><span class="priority__title"><span class="priority__dot priority__dot--medium" aria-hidden="true"></span>Μεσαία</span><span class="priority__desc">Μειωμένη απόδοση, λειτουργεί</span><svg class="icon priority__check" aria-hidden="true"><use href="#i-check"/></svg></label>
+              <input type="radio" name="priority" id="priority-high" value="high">
+              <label for="priority-high"><span class="priority__title"><span class="priority__dot priority__dot--high" aria-hidden="true"></span>Υψηλή</span><span class="priority__desc">Κίνδυνος διακοπής σύντομα</span><svg class="icon priority__check" aria-hidden="true"><use href="#i-check"/></svg></label>
+              <input type="radio" name="priority" id="priority-urgent" value="urgent">
+              <label for="priority-urgent"><span class="priority__title"><span class="priority__dot priority__dot--urgent" aria-hidden="true"></span>Επείγουσα</span><span class="priority__desc">Η παραγωγή έχει σταματήσει</span><svg class="icon priority__check" aria-hidden="true"><use href="#i-check"/></svg></label>
+            </div>
+            <p class="field__error" id="err-priority"><svg class="icon" aria-hidden="true"><use href="#i-circle-alert"/></svg><span></span></p>
+          </fieldset>
+
+          <div class="field" id="field-point">
+            <label class="field__label" for="point">Σημείο εξυπηρέτησης</label>
+            <div class="field__select">
+              <!-- Οι επιλογές προστίθενται από το script.js (δεδομένα POINTS) -->
+              <select class="field__control" id="point" name="point" aria-describedby="help-point">
+                <option value="">Χωρίς προτίμηση</option>
+              </select>
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+            </div>
+            <span class="field__help" id="help-point">Προαιρετικό. Δείτε τα σημεία στον <a href="#/map">χάρτη</a>.</span>
+          </div>
+        </section>
+
+        <!-- 3 · Ενέργειες και έλεγχοι (προαιρετικό) · πρόταση του φοιτητή -->
+        <section class="form-section" aria-labelledby="fs3-title">
+          <h2 class="form-section__title" id="fs3-title"><span class="form-section__num">3</span>Ενέργειες και έλεγχοι <span class="form-section__optional">προαιρετικό</span></h2>
+
+          <div class="field" id="field-actions">
+            <label class="field__label" for="actions">Τι έχει γίνει μέχρι τώρα;</label>
+            <textarea class="field__control field__control--short" id="actions" name="actions" rows="3" maxlength="500"
+              placeholder="π.χ. Έγινε επανεκκίνηση και έλεγχος ασφαλειών, χωρίς αποτέλεσμα."
+              aria-describedby="help-actions"></textarea>
+            <span class="field__help" id="help-actions">Επισκευές ή δοκιμές που έγιναν ήδη, ώστε ο τεχνικός να μην τις επαναλάβει.</span>
+          </div>
+
+          <fieldset class="field" id="field-checks" aria-describedby="help-checks">
+            <legend class="field__label">Έλεγχος πριν από την επέμβαση</legend>
+            <div class="checks">
+              <label class="check"><input class="check__input" type="checkbox" name="checks" value="ndt"><span><span class="check__title">Μη καταστροφικός έλεγχος (NDT)</span><span class="check__desc">Υπέρηχοι, διεισδυτικά υγρά</span></span></label>
+              <label class="check"><input class="check__input" type="checkbox" name="checks" value="thermo"><span><span class="check__title">Θερμογραφία</span></span></label>
+              <label class="check"><input class="check__input" type="checkbox" name="checks" value="vibration"><span><span class="check__title">Ανάλυση κραδασμών</span></span></label>
+              <label class="check"><input class="check__input" type="checkbox" name="checks" value="electrical"><span><span class="check__title">Ηλεκτρικές μετρήσεις</span><span class="check__desc">Μόνωση, ρεύματα, τάσεις</span></span></label>
+            </div>
+            <span class="field__help" id="help-checks">Αν δεν επιλέξετε κάτι, αποφασίζει ο τεχνικός.</span>
+          </fieldset>
+        </section>
+
+        <!-- 4 · Στοιχεία επικοινωνίας -->
+        <section class="form-section" aria-labelledby="fs4-title">
+          <h2 class="form-section__title" id="fs4-title"><span class="form-section__num">4</span>Στοιχεία επικοινωνίας</h2>
+
+          <div class="field" id="field-fullName">
+            <label class="field__label" for="fullName">Ονοματεπώνυμο <span class="field__req" aria-hidden="true">*</span></label>
+            <input class="field__control" type="text" id="fullName" name="fullName" autocomplete="name" maxlength="80" required aria-describedby="err-fullName">
+            <p class="field__error" id="err-fullName"><svg class="icon" aria-hidden="true"><use href="#i-circle-alert"/></svg><span></span></p>
+          </div>
+
+          <div class="field" id="field-email">
+            <label class="field__label" for="email">Email <span class="field__req" aria-hidden="true">*</span></label>
+            <input class="field__control" type="email" id="email" name="email" autocomplete="email" inputmode="email" maxlength="120" required placeholder="name@company.gr" aria-describedby="err-email">
+            <p class="field__error" id="err-email"><svg class="icon" aria-hidden="true"><use href="#i-circle-alert"/></svg><span></span></p>
+          </div>
+
+          <div class="field" id="field-phone">
+            <label class="field__label" for="phone">Τηλέφωνο <span class="field__req" aria-hidden="true">*</span></label>
+            <input class="field__control" type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" maxlength="20" required placeholder="69XXXXXXXX" aria-describedby="help-phone err-phone">
+            <span class="field__help" id="help-phone">Σταθερό ή κινητό, 10 ψηφία.</span>
+            <p class="field__error" id="err-phone"><svg class="icon" aria-hidden="true"><use href="#i-circle-alert"/></svg><span></span></p>
+          </div>
+        </section>
+
+        <button class="btn btn--primary btn--block request-form__submit" type="submit" id="submit-button">
+          <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg><span class="btn__text">Υποβολή αιτήματος</span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       ΕΠΙΒΕΒΑΙΩΣΗ ΥΠΟΒΟΛΗΣ (μέρος της ροής της Οθόνης 3)
+       ======================================================= -->
+  <section class="view" id="view-confirmation" data-view="confirmation" aria-labelledby="confirm-title" hidden>
+    <div class="container container--confirm section section--first">
+      <div class="card confirm">
+        <div class="confirm__badge"><svg class="icon" aria-hidden="true"><use href="#i-circle-check"/></svg></div>
+        <h1 class="t-h1 confirm__title" id="confirm-title" tabindex="-1">Το αίτημά σας καταχωρίστηκε</h1>
+        <div class="ticket">
+          <span class="ticket__label">Αριθμός αιτήματος</span>
+          <span class="t-mono" id="confirm-ticket">—</span>
+        </div>
+        <p class="confirm__sla" id="confirm-sla"></p>
+
+        <dl class="summary" id="confirm-summary"></dl>
+
+        <div class="confirm__actions">
+          <a class="btn btn--primary btn--block" href="#/">
+            <svg class="icon" aria-hidden="true"><use href="#i-house"/></svg>Επιστροφή στην Αρχική
+          </a>
+          <a class="btn btn--secondary btn--block" href="#/request">Νέο αίτημα</a>
+        </div>
+        <p class="confirm__note">Προσομοίωση: δεν έγινε πραγματική αποστολή δεδομένων.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       ΟΘΟΝΗ 4 · ΔΙΑΔΡΑΣΤΙΚΟΣ ΧΑΡΤΗΣ (Leaflet + OpenStreetMap)
+       ======================================================= -->
+  <section class="view" id="view-map" data-view="map" aria-labelledby="map-title" hidden>
+    <div class="container section section--first map-head">
+      <h1 class="view-title t-h1" id="map-title" tabindex="-1">Σημεία εξυπηρέτησης</h1>
+      <p class="view-intro">Πατήστε ένα σημείο στον χάρτη ή στη λίστα για στοιχεία επικοινωνίας.</p>
+    </div>
+    <div class="map-layout">
+      <div class="map-wrap">
+        <div class="map" id="map" role="region" aria-label="Χάρτης σημείων εξυπηρέτησης"></div>
+      </div>
+      <div class="map-list">
+        <h2 class="t-h2 map-list__title" id="points-title">3 σημεία εξυπηρέτησης</h2>
+        <!-- Γεμίζει από το script.js (δεδομένα POINTS) -->
+        <ul class="point-list" id="point-list" aria-labelledby="points-title"></ul>
+        <p class="map-list__note">Τα σημεία και τα στοιχεία επικοινωνίας είναι ενδεικτικά.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- =========================================================
+     ΚΑΤΩ ΜΠΑΡΑ ΠΛΟΗΓΗΣΗΣ (κινητό και tablet)
+     ========================================================= -->
+<nav class="tabbar" aria-label="Κύρια πλοήγηση">
+  <a class="tabbar__item" href="#/" data-nav="home"><svg class="icon" aria-hidden="true"><use href="#i-house"/></svg><span>Αρχική</span></a>
+  <a class="tabbar__item" href="#/services" data-nav="services"><svg class="icon" aria-hidden="true"><use href="#i-layout-grid"/></svg><span>Υπηρεσίες</span></a>
+  <a class="tabbar__item" href="#/request" data-nav="request"><svg class="icon" aria-hidden="true"><use href="#i-clipboard-pen"/></svg><span>Αίτημα</span></a>
+  <a class="tabbar__item" href="#/map" data-nav="map"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg><span>Χάρτης</span></a>
+</nav>
+
+<script src="assets/leaflet/leaflet.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
